@@ -151,3 +151,18 @@ func TestTheJobTokenIsTriedWhenNoOtherTokenIsGivenAndItsRefusalIsExplained(t *te
 		t.Errorf("the annotations must be written before the comment is tried")
 	}
 }
+
+func TestNoLinksMeansNoAnnotationsFileBecauseGitLabRejectsAnEmptyList(t *testing.T) {
+	api := newFake(t)
+	g, annotations, _ := api.gitlab(t, "", "")
+	os.WriteFile(annotations, []byte("stale"), 0o600)
+
+	err := g.Publish(context.Background(), "x\n", []summary.Outcome{{State: summary.NotRecorded}})
+
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, statErr := os.Stat(annotations); !os.IsNotExist(statErr) {
+		t.Errorf("the annotations file must not exist when there is nothing to link")
+	}
+}
