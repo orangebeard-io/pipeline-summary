@@ -10,8 +10,8 @@ import (
 	"github.com/orangebeard-io/pipeline-summary/internal/summary"
 )
 
-// logo is the first line of every summary.
-const logo = `<img src="https://docs.orangebeard.io/img/logo.svg" alt="Orangebeard" height="72">`
+// logo is the beard that sits in front of the title of every summary.
+const logo = `<img src="https://docs.orangebeard.io/img/logo.svg" alt="Orangebeard" height="48" align="absmiddle">`
 
 var (
 	markdownCharacters = regexp.MustCompile("([\\\\|*_`\\[\\]()<>])")
@@ -21,8 +21,7 @@ var (
 // Markdown renders one table row per run. problems are lines of the run info file that could not be read.
 func Markdown(outcomes []summary.Outcome, problems []string) string {
 	var b strings.Builder
-	b.WriteString(logo + "\n\n")
-	b.WriteString("### Orangebeard test results\n\n")
+	b.WriteString("### " + logo + " Orangebeard test results\n\n")
 
 	if len(outcomes) == 0 {
 		b.WriteString("No Orangebeard test run was recorded in this pipeline. Check that the tests ran with a recent Orangebeard client and that `ORANGEBEARD_RUN_INFO_FILE` points to the file this step reads.\n")
