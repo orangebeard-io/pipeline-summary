@@ -25,7 +25,7 @@ func TestAReadyRunShowsStatusCountsDurationAndLink(t *testing.T) {
 	md := Markdown([]summary.Outcome{ready("FAILED", "api tests", 8, 2, 1, "https://app.orangebeard.io/acme/p/p/test-results/7")}, nil)
 
 	for _, want := range []string{
-		"### Orangebeard test results",
+		"Orangebeard test results\n",
 		"| api tests | ❌ FAILED | 8 | 2 | 1 | 0 | 1m 5s | [#7](https://app.orangebeard.io/acme/p/p/test-results/7) |",
 	} {
 		if !strings.Contains(md, want) {
@@ -87,7 +87,7 @@ func TestDurations(t *testing.T) {
 func TestTheSummaryStartsWithTheBeard(t *testing.T) {
 	md := Markdown(nil, nil)
 
-	want := `<img src="https://docs.orangebeard.io/img/logo.svg" alt="Orangebeard" height="72">` + "\n\n### Orangebeard test results"
+	want := "### " + `<img src="https://docs.orangebeard.io/img/logo.svg" alt="Orangebeard" height="48" align="absmiddle"> Orangebeard test results`
 	if !strings.HasPrefix(md, want) {
 		t.Errorf("md:\n%s", md)
 	}
