@@ -11,7 +11,7 @@ import (
 )
 
 // logo is the first line of every summary.
-const logo = `<img src="https://orangebeard.io/wp-content/uploads//2021/06/20210617_Logo_New_White.svg" alt="Orangebeard" height="32">`
+const logo = `<img src="https://docs.orangebeard.io/img/logo.svg" alt="Orangebeard" height="72">`
 
 var (
 	markdownCharacters = regexp.MustCompile("([\\\\|*_`\\[\\]()<>])")

@@ -84,10 +84,10 @@ func TestDurations(t *testing.T) {
 	}
 }
 
-func TestTheSummaryStartsWithTheLogo(t *testing.T) {
+func TestTheSummaryStartsWithTheBeard(t *testing.T) {
 	md := Markdown(nil, nil)
 
-	want := `<img src="https://orangebeard.io/wp-content/uploads//2021/06/20210617_Logo_New_White.svg" alt="Orangebeard" height="32">` + "\n\n### Orangebeard test results"
+	want := `<img src="https://docs.orangebeard.io/img/logo.svg" alt="Orangebeard" height="72">` + "\n\n### Orangebeard test results"
 	if !strings.HasPrefix(md, want) {
 		t.Errorf("md:\n%s", md)
 	}
