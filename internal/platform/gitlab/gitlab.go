@@ -71,6 +71,10 @@ func (g *GitLab) writeAnnotations(outcomes []summary.Outcome) error {
 		a.ExternalLink.Label, a.ExternalLink.URL = label, url
 		list = append(list, a)
 	}
+	// GitLab rejects an annotations report with an empty list, so with nothing to link there is no report.
+	if len(list) == 0 {
+		return removeIfExists(g.AnnotationsFile)
+	}
 	data, err := json.Marshal(map[string][]annotation{"orangebeard": list})
 	if err != nil {
 		return err
@@ -173,4 +177,11 @@ func (g *GitLab) do(ctx context.Context, method, url string, payload []byte) (*h
 		return nil, fmt.Errorf("GitLab answered HTTP %d for %s%s", response.StatusCode, method, hint)
 	}
 	return response, nil
+}
+
+func removeIfExists(path string) error {
+	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	return nil
 }
