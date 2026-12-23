@@ -19,3 +19,10 @@ jobs:
       - run: go build ./...
       - run: go test ./... -v
       - run: bash scripts/install_test.sh
+
+  install-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash scripts/install_test.sh
+        shell: bash
