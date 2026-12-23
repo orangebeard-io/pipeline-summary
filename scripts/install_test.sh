@@ -43,6 +43,19 @@ if [ "$os" = windows ]; then backslash="$(cygpath -w "$work")\\back\\slash"; els
 bin="$(ORANGEBEARD_PS_BASE_URL="$releases" ORANGEBEARD_PS_VERSION=1.2.3 bash "$here/install.sh" "$backslash")" || fail "directory with a backslash"
 [ "$("$bin")" = "hello from the cli" ] || fail "binary in a directory with a backslash does not run"
 
+# without unzip, as on the Windows runners of GitHub: a PATH with only these tools
+mkdir -p "$work/tools"
+for tool in chmod curl cut cygpath grep gzip mkdir sha256sum shasum tar uname; do
+  real="$(command -v "$tool")" || continue
+  printf '#!/bin/sh\nexec "%s" "$@"\n' "$real" > "$work/tools/$tool"
+  chmod +x "$work/tools/$tool"
+done
+tools="$work/tools"; [ "$os" = windows ] && tools="$(cygpath -u "$tools")"
+bash="$(command -v bash)"
+if PATH="$tools" "$bash" -c 'command -v unzip' >/dev/null; then fail "unzip is still in PATH"; fi
+bin="$(PATH="$tools" ORANGEBEARD_PS_BASE_URL="$releases" ORANGEBEARD_PS_VERSION=1.2.3 "$bash" "$here/install.sh" "$backslash-no-unzip")" || fail "no unzip"
+[ "$("$bin")" = "hello from the cli" ] || fail "binary installed without unzip does not run"
+
 # a tampered archive is refused
 echo tampered >> "$release/$archive"
 if ORANGEBEARD_PS_BASE_URL="$releases" ORANGEBEARD_PS_VERSION=1.2.3 bash "$here/install.sh" "$work/out3" 2>"$work/err"; then fail "tampered archive was accepted"; fi

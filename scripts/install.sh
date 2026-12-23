@@ -49,7 +49,14 @@ else
 fi
 if [ "$expected" != "$actual" ]; then echo "checksum mismatch for $archive" >&2; exit 1; fi
 
-if [ "$ext" = zip ]; then unzip -oq "$dir/$archive" -d "$dir"; else tar -xzf "$dir/$archive" -C "$dir"; fi
+if [ "$ext" != zip ]; then
+  tar -xzf "$dir/$archive" -C "$dir"
+elif command -v unzip >/dev/null 2>&1; then
+  unzip -oq "$dir/$archive" -d "$dir"
+else
+  # the Windows runners of GitHub have no unzip; the tar of Windows itself reads zip files, the one of Git does not
+  "$SYSTEMROOT/System32/tar.exe" -xf "$(cygpath -w "$dir/$archive")" -C "$(cygpath -w "$dir")"
+fi
 bin="$dir/orangebeard-pipeline-summary"
 [ "$os" = windows ] && bin="$bin.exe"
 chmod +x "$bin" 2>/dev/null || true
