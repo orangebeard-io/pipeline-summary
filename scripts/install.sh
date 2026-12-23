@@ -41,14 +41,22 @@ curl -fsSL -o "$dir/checksums.txt" "$base/download/v${version}/checksums.txt"
 
 expected="$(grep " $archive\$" "$dir/checksums.txt" | cut -d' ' -f1)"
 if [ -z "$expected" ]; then echo "no checksum for $archive" >&2; exit 1; fi
+# from stdin: given a file name with a backslash, as on Windows, sha256sum puts a backslash before the hash
 if command -v sha256sum >/dev/null 2>&1; then
-  actual="$(sha256sum "$dir/$archive" | cut -d' ' -f1)"
+  actual="$(sha256sum < "$dir/$archive" | cut -d' ' -f1)"
 else
-  actual="$(shasum -a 256 "$dir/$archive" | cut -d' ' -f1)"
+  actual="$(shasum -a 256 < "$dir/$archive" | cut -d' ' -f1)"
 fi
 if [ "$expected" != "$actual" ]; then echo "checksum mismatch for $archive" >&2; exit 1; fi
 
-if [ "$ext" = zip ]; then unzip -oq "$dir/$archive" -d "$dir"; else tar -xzf "$dir/$archive" -C "$dir"; fi
+if [ "$ext" != zip ]; then
+  tar -xzf "$dir/$archive" -C "$dir"
+elif command -v unzip >/dev/null 2>&1; then
+  unzip -oq "$dir/$archive" -d "$dir"
+else
+  # the Windows runners of GitHub have no unzip; the tar of Windows itself reads zip files, the one of Git does not
+  "$SYSTEMROOT/System32/tar.exe" -xf "$(cygpath -w "$dir/$archive")" -C "$(cygpath -w "$dir")"
+fi
 bin="$dir/orangebeard-pipeline-summary"
 [ "$os" = windows ] && bin="$bin.exe"
 chmod +x "$bin" 2>/dev/null || true
